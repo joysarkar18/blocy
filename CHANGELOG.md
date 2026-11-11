@@ -34,6 +34,29 @@
 
 - Update of code generation.
 
+## 1.0.10
+
+- Added comprehensive localization (l10n) setup: `l10n.yaml`, `lib/l10n/` with `app_en.arb` and `app_es.arb`, `flutter_localizations`, `intl`, and `generate: true`.
+- Added `AppBlocObserver` in `lib/core/utils/app_bloc_observer.dart` and wired it into `main.dart` for global state transition logging.
+- Added `AppConstants` in `lib/core/constants/app_constants.dart`.
+- Added `flutter_assets` configuration to `pubspec.yaml` on project initialization.
+- Auto-created asset folders (`assets/icons/`, `assets/animations/`, `assets/images/`, `assets/audios/`) with `.gitkeep` and `lib/generated/assets.dart`.
+- Auto-registered assets under `flutter:` in `pubspec.yaml`.
+- Added MultiBlocProvider at app and feature page levels, using GetIt (`sl`) to provide BLoC dependencies.
+- Added `NetworkInfo` interface in `lib/core/network/network_info.dart`.
+- Added robust `ApiClient` using `Dio` with full REST support (`get`, `post`, `put`, `patch`, `delete`).
+- Added beautiful console `LoggingInterceptor` with boxed formatting, JSON indentation, request/response tracking, and emojis.
+- Added comprehensive network and error handling with `AppException` hierarchy (`ServerException`, `NetworkException`, `AuthException`, `ValidationException`) and `NetworkExceptions` Dio error mapper.
+- Updated datasources to inject `ApiClient` and repositories to catch typed exceptions and return typed `Failure`s.
+- Added `dio: ^5.4.0` to auto-injected project dependencies.
+- Added base `UseCase<Type, Params>` interface and `NoParams` in `lib/core/usecase/usecase.dart`.
+- Generated feature use cases now extend the base `UseCase` interface.
+- Added comprehensive `AppColors` class with 35+ basic and theme colors divided into bright and dark themes with static getters.
+- Implemented full Material 3 light and dark theme configurations in `AppTheme` using `AppColors`.
+- Added automatic Dependency Injection wiring into `lib/core/dependency_injection/injection_container.dart`.
+- Added robust PascalCase, camelCase, and snake_case formatting for multi-word feature names (e.g. `user_profile`).
+- Added comprehensive unit and integration test suite in `test/blocy_test.dart`.
+
 ## 1.0.9
 
 - Updated Documentation

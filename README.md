@@ -47,6 +47,11 @@ Options:
 The tool creates the following structure for your Flutter project:
 
 ```
+assets/
+├── animations/
+├── audios/
+├── icons/
+└── images/
 lib/
 ├── core/
 │   ├── constants/
@@ -54,6 +59,7 @@ lib/
 │   ├── error/
 │   ├── network/
 │   ├── themes/
+│   ├── usecase/
 │   └── utils/
 ├── features/
 │   └── home/      # Default feature
@@ -69,6 +75,8 @@ lib/
 │           ├── bloc/
 │           ├── pages/
 │           └── widgets/
+├── generated/     # flutter_assets code output
+├── l10n/          # ARB internationalization files (app_en.arb, app_es.arb)
 ├── routes/
 ├── services/
 └── widgets/
@@ -93,7 +101,7 @@ When you create a new feature, BlocY generates:
 
 - Entity class
 - Repository interface
-- Use case implementation
+- Use case implementation (extends base `UseCase<Type, Params>`)
 
 ### Data Layer
 
@@ -111,6 +119,9 @@ BlocY CLI automatically adds these dependencies to your project:
 - `dartz`: ^0.10.1
 - `get_it`: ^7.6.0
 - `equatable`: ^2.0.5
+- `dio`: ^5.4.0
+- `intl`: ^0.19.0
+- `flutter_localizations` (from Flutter SDK)
 
 ## Example Usage
 
