@@ -34,6 +34,11 @@
 
 - Update of code generation.
 
+## 1.0.14
+
+- Fix: Use `CardThemeData` instead of `CardTheme` in `AppTheme` to comply with Flutter 3.27+ `ThemeData.cardTheme` parameter type.
+- Fix: Rename type parameter `UseCase<Type, Params>` to `UseCase<T, Params>` to comply with `avoid_types_as_parameter_names` lint.
+
 ## 1.0.13
 
 - Fix: Resolve relative paths with `path.canonicalize(path.absolute(basePath))` in `getPackageName` so target package names are correctly discovered instead of falling back to `'app'`.

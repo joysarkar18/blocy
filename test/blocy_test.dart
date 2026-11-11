@@ -144,7 +144,7 @@ dependencies:
       throw AssertionError('lib/core/usecase/usecase.dart was not created!');
     }
     final coreUsecaseContent = coreUsecaseFile.readAsStringSync();
-    if (!coreUsecaseContent.contains('abstract class UseCase<Type, Params>')) {
+    if (!coreUsecaseContent.contains('abstract class UseCase<T, Params>')) {
       throw AssertionError('UseCase base class missing from usecase.dart');
     }
     if (!coreUsecaseContent.contains('class NoParams extends Equatable')) {
