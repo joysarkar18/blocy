@@ -61,7 +61,8 @@ class InitCommand extends Command {
       updateTestFiles(projectDir);
       await createHomeFeature(projectDir);
 
-      print('\nRun "flutter pub get" to install the new dependencies.');
+      print('\nRun "flutter pub get" to install dependencies.');
+      print('Run "dart run build_runner build --delete-conflicting-outputs" to generate Freezed models.');
     } catch (e) {
       printError('Failed to initialize BlocY: $e');
       exit(1);
@@ -103,6 +104,8 @@ class InitCommand extends Command {
       'equatable': '^2.0.5',
       'dio': '^5.4.0',
       'intl': '^0.19.0',
+      'freezed_annotation': '^2.4.4',
+      'json_annotation': '^4.9.0',
     };
 
     for (final dep in dependencies.entries) {
@@ -113,6 +116,29 @@ class InitCommand extends Command {
           yamlEditor.appendToList(['dependencies'], {dep.key: dep.value});
         } catch (e) {
           print('Warning: Could not add dependency ${dep.key}: $e');
+        }
+      }
+    }
+
+    // Add dev_dependencies
+    final devDependencies = {
+      'build_runner': '^2.4.9',
+      'freezed': '^2.5.2',
+      'json_serializable': '^6.8.0',
+    };
+
+    for (final dep in devDependencies.entries) {
+      try {
+        yamlEditor.update(['dev_dependencies', dep.key], dep.value);
+      } catch (_) {
+        try {
+          yamlEditor.update(['dev_dependencies'], {dep.key: dep.value});
+        } catch (_) {
+          try {
+            yamlEditor.appendToList(['dev_dependencies'], {dep.key: dep.value});
+          } catch (e) {
+            print('Warning: Could not add dev dependency ${dep.key}: $e');
+          }
         }
       }
     }

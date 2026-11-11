@@ -34,6 +34,15 @@
 
 - Update of code generation.
 
+## 1.0.11
+
+- Added Freezed with SOLID Liskov Substitution Principle (LSP) compliance:
+  - Entities generated as `abstract class <Feature> extends Equatable` with parameterless const constructor and abstract getters.
+  - Models generated with `@freezed` extending the domain entity (`class <Feature>Model extends <Feature> with _$<Feature>Model`).
+  - Repository implementation directly returns Model as Entity (`return Right(result)`) without manual `.toEntity()` mapping.
+  - Automatically adds `freezed_annotation`, `json_annotation` to `dependencies` and `build_runner`, `freezed`, `json_serializable` to `dev_dependencies`.
+- Improved package name discovery by walking up the directory tree to find `pubspec.yaml`, preventing issues with paths containing `lib`.
+
 ## 1.0.10
 
 - Added comprehensive localization (l10n) setup: `l10n.yaml`, `lib/l10n/` with `app_en.arb` and `app_es.arb`, `flutter_localizations`, `intl`, and `generate: true`.

@@ -99,20 +99,21 @@ When you create a new feature, BlocY generates:
 
 ### Domain Layer
 
-- Entity class
+- Abstract Entity class (`abstract class Entity extends Equatable` with parameterless const constructor and abstract getters)
 - Repository interface
 - Use case implementation (extends base `UseCase<Type, Params>`)
 
 ### Data Layer
 
-- API data source (with implementation)
-- Data model with JSON serialization
-- Repository implementation
+- API data source (with implementation using `ApiClient`)
+- Freezed Data model (`@freezed class Model extends Entity with _$Model`) with JSON serialization implementing the SOLID Liskov Substitution Principle (LSP)
+- Repository implementation (directly returning Model as Entity without manual conversion)
 
 ## Dependencies
 
 BlocY CLI automatically adds these dependencies to your project:
 
+### `dependencies`:
 - `bloc`: ^8.1.2
 - `flutter_bloc`: ^8.1.3
 - `go_router`: ^10.1.2
@@ -121,7 +122,14 @@ BlocY CLI automatically adds these dependencies to your project:
 - `equatable`: ^2.0.5
 - `dio`: ^5.4.0
 - `intl`: ^0.19.0
+- `freezed_annotation`: ^2.4.4
+- `json_annotation`: ^4.9.0
 - `flutter_localizations` (from Flutter SDK)
+
+### `dev_dependencies`:
+- `build_runner`: ^2.4.9
+- `freezed`: ^2.5.2
+- `json_serializable`: ^6.8.0
 
 ## Example Usage
 

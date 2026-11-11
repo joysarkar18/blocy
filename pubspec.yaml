@@ -1,9 +1,9 @@
-// File: pubspec.yaml
+# File: pubspec.yaml
 name: blocy
 description: CLI tool to create Flutter apps with BLoC and clean architecture.
 homepage: https://github.com/joysarkar18/blocy
 repository: https://github.com/joysarkar18/blocy
-version: 1.0.10
+version: 1.0.11
 environment:
   sdk: ">=3.0.0 <4.0.0"
 
@@ -17,3 +17,5 @@ dependencies:
 
 executables:
   blocy: blocy
+dev_dependencies:
+  lints: ^6.1.0

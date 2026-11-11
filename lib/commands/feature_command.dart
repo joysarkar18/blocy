@@ -736,7 +736,7 @@ class ${classNamePrefix}RepositoryImpl implements ${classNamePrefix}Repository {
   Future<Either<Failure, $classNamePrefix>> get$classNamePrefix() async {
     try {
       final result = await datasource.get$classNamePrefix();
-      return Right(result.toEntity());
+      return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } on NetworkException catch (e) {
@@ -765,17 +765,14 @@ class ${classNamePrefix}RepositoryImpl implements ${classNamePrefix}Repository {
       entityFile.writeAsStringSync('''
 import 'package:equatable/equatable.dart';
 
-class $classNamePrefix extends Equatable {
-  final String id;
-  final String name;
+abstract class $classNamePrefix extends Equatable {
+  const $classNamePrefix();
 
-  const $classNamePrefix({
-    required this.id,
-    required this.name,
-  });
+  String get id;
+  String get name;
 
   @override
-  List<Object> get props => [id, name];
+  List<Object?> get props => [id, name];
 }
 ''');
       print('Created entity file: $snakeCaseName.dart');
@@ -790,37 +787,23 @@ class $classNamePrefix extends Equatable {
     final modelFile = File('$basePath/data/models/${snakeCaseName}_model.dart');
     if (!modelFile.existsSync()) {
       modelFile.writeAsStringSync('''
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:$packageName/features/$featureName/domain/entities/$snakeCaseName.dart';
 
-class ${classNamePrefix}Model {
-  final String id;
-  final String name;
+part '${snakeCaseName}_model.freezed.dart';
+part '${snakeCaseName}_model.g.dart';
 
-  ${classNamePrefix}Model({
-    required this.id,
-    required this.name,
-  });
+@freezed
+class ${classNamePrefix}Model extends $classNamePrefix with _\$${classNamePrefix}Model {
+  const ${classNamePrefix}Model._();
 
-  factory ${classNamePrefix}Model.fromJson(Map<String, dynamic> json) {
-    return ${classNamePrefix}Model(
-      id: json['id'],
-      name: json['name'],
-    );
-  }
+  const factory ${classNamePrefix}Model({
+    required String id,
+    required String name,
+  }) = _${classNamePrefix}Model;
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-    };
-  }
-
-  $classNamePrefix toEntity() {
-    return $classNamePrefix(
-      id: id,
-      name: name,
-    );
-  }
+  factory ${classNamePrefix}Model.fromJson(Map<String, dynamic> json) =>
+      _\$${classNamePrefix}ModelFromJson(json);
 }
 ''');
       print('Created model file: ${snakeCaseName}_model.dart');
@@ -1026,7 +1009,7 @@ class Get$classNamePrefix extends UseCase<$classNamePrefix, NoParams> {
 import 'package:$packageName/features/$featureName/data/datasources/${snakeCaseName}_datasource.dart';
 import 'package:$packageName/features/$featureName/data/repositories/${snakeCaseName}_repository_impl.dart';
 import 'package:$packageName/features/$featureName/domain/repositories/${snakeCaseName}_repository.dart';
-import 'package:$packageName/features/$featureName/domain/usecases/get_${snakeCaseName}.dart';
+import 'package:$packageName/features/$featureName/domain/usecases/get_$snakeCaseName.dart';
 import 'package:$packageName/features/$featureName/presentation/bloc/${snakeCaseName}_bloc.dart';
 ''';
 
@@ -1098,18 +1081,20 @@ import 'package:$packageName/features/$featureName/presentation/bloc/${snakeCase
   }
 
   String getPackageName(String basePath) {
-    // Try to determine the package name from pubspec.yaml
-    final projectDir = basePath.split('lib')[0];
-    final pubspecFile = File(path.join(projectDir, 'pubspec.yaml'));
-
+    // Try to determine the package name from pubspec.yaml by walking up directory tree
     try {
-      if (pubspecFile.existsSync()) {
-        final content = pubspecFile.readAsStringSync();
-        final nameRegex = RegExp(r'name:\s+([^\s]+)');
-        final match = nameRegex.firstMatch(content);
-        if (match != null && match.groupCount >= 1) {
-          return match.group(1)!;
+      var currentDir = Directory(basePath);
+      while (currentDir.path != currentDir.parent.path) {
+        final pubspecFile = File(path.join(currentDir.path, 'pubspec.yaml'));
+        if (pubspecFile.existsSync()) {
+          final content = pubspecFile.readAsStringSync();
+          final nameRegex = RegExp(r'^name:\s+([^\s]+)', multiLine: true);
+          final match = nameRegex.firstMatch(content);
+          if (match != null && match.groupCount >= 1) {
+            return match.group(1)!;
+          }
         }
+        currentDir = currentDir.parent;
       }
     } catch (e) {
       // Fallback if unable to determine package name

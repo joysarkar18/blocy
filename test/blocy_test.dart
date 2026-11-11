@@ -126,7 +126,16 @@ dependencies:
         !updatedPubspec.contains('classname: Assets')) {
       throw AssertionError('pubspec.yaml missing flutter_assets configuration');
     }
-    print('  ✓ pubspec.yaml contains flutter_assets and assets configurations');
+    if (!updatedPubspec.contains('freezed_annotation:') ||
+        !updatedPubspec.contains('json_annotation:') ||
+        !updatedPubspec.contains('build_runner:') ||
+        !updatedPubspec.contains('freezed:') ||
+        !updatedPubspec.contains('json_serializable:')) {
+      throw AssertionError(
+          'pubspec.yaml missing Freezed / json_serializable dependencies');
+    }
+    print(
+        '  ✓ pubspec.yaml contains flutter_assets and Freezed/json_serializable configurations');
 
     // Assert UseCase base class was created
     final coreUsecaseFile =
@@ -323,14 +332,35 @@ dependencies:
     }
     print('  ✓ GetUserProfile extends UseCase<UserProfile, NoParams>');
 
-    // Verify PascalCase on entity, model, bloc, page
+    // Verify PascalCase and Freezed LSP pattern on entity, model, bloc, page
     final entityFile = File(path.join(projectDir,
         'lib/features/user_profile/domain/entities/user_profile.dart'));
-    if (!entityFile
-        .readAsStringSync()
-        .contains('class UserProfile extends Equatable')) {
-      throw AssertionError('Entity should be named UserProfile');
+    final entityContent = entityFile.readAsStringSync();
+    if (!entityContent
+            .contains('abstract class UserProfile extends Equatable') ||
+        !entityContent.contains('const UserProfile();') ||
+        !entityContent.contains('String get id;') ||
+        !entityContent.contains('String get name;')) {
+      throw AssertionError(
+          'Entity should be an abstract class UserProfile with abstract getters');
     }
+    print('  ✓ UserProfile entity is abstract with parameterless const constructor (LSP compliant)');
+
+    final modelFile = File(path.join(projectDir,
+        'lib/features/user_profile/data/models/user_profile_model.dart'));
+    final modelContent = modelFile.readAsStringSync();
+    if (!modelContent.contains('@freezed') ||
+        !modelContent.contains(
+            'class UserProfileModel extends UserProfile with _\$UserProfileModel') ||
+        !modelContent.contains('const UserProfileModel._();') ||
+        !modelContent.contains('part \'user_profile_model.freezed.dart\';') ||
+        !modelContent.contains('part \'user_profile_model.g.dart\';') ||
+        !modelContent.contains('_\$UserProfileModelFromJson(json)')) {
+      throw AssertionError(
+          'Model should be Freezed model extending UserProfile');
+    }
+    print(
+        '  ✓ UserProfileModel is a Freezed model extending UserProfile (LSP compliant)');
 
     final blocFile = File(path.join(projectDir,
         'lib/features/user_profile/presentation/bloc/user_profile_bloc.dart'));
@@ -354,7 +384,7 @@ dependencies:
     }
     print('  ✓ Page uses MultiBlocProvider with GetIt (sl)');
 
-    // Verify Datasource uses ApiClient and Repository handles typed exceptions
+    // Verify Datasource uses ApiClient and Repository handles typed exceptions and returns Right(result)
     final datasourceFile = File(path.join(projectDir,
         'lib/features/user_profile/data/datasources/user_profile_datasource.dart'));
     if (!datasourceFile.readAsStringSync().contains('final ApiClient client')) {
@@ -369,8 +399,12 @@ dependencies:
         !repoContent.contains('AuthException')) {
       throw AssertionError('Repository should handle typed exceptions');
     }
+    if (!repoContent.contains('return Right(result);')) {
+      throw AssertionError(
+          'Repository implementation should return Right(result) directly since Model extends Entity');
+    }
     print(
-        '  ✓ Datasource uses ApiClient and Repository handles typed exceptions');
+        '  ✓ Datasource uses ApiClient, Repository handles typed exceptions and returns Right(result) directly (LSP compliant)');
 
     // Verify DI container updated for user_profile
     final updatedDiContent = diFile.readAsStringSync();
