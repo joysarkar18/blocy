@@ -96,15 +96,15 @@ class InitCommand extends Command {
 
     // Add dependencies
     final dependencies = {
-      'bloc': '^8.1.2',
-      'flutter_bloc': '^8.1.3',
-      'go_router': '^10.1.2',
+      'bloc': '^8.1.4',
+      'flutter_bloc': '^8.1.6',
+      'go_router': '^14.8.1',
       'dartz': '^0.10.1',
-      'get_it': '^7.6.0',
-      'equatable': '^2.0.5',
-      'dio': '^5.4.0',
+      'get_it': '^7.7.0',
+      'equatable': '^2.0.7',
+      'dio': '^5.7.0',
       'intl': '>=0.19.0 <1.0.0',
-      'freezed_annotation': '^2.4.4',
+      'freezed_annotation': '^3.0.0',
       'json_annotation': '^4.9.0',
     };
 
@@ -132,9 +132,9 @@ class InitCommand extends Command {
 
     // Add dev_dependencies
     final devDependencies = {
-      'build_runner': '^2.4.9',
-      'freezed': '^2.5.2',
-      'json_serializable': '^6.8.0',
+      'build_runner': '^2.4.15',
+      'freezed': '^3.0.0',
+      'json_serializable': '^6.9.4',
     };
 
     for (final dep in devDependencies.entries) {
@@ -1225,20 +1225,46 @@ class MyApp extends StatelessWidget {
     if (widgetTestFile.existsSync()) {
       var content = widgetTestFile.readAsStringSync();
 
+      // Determine package name for clean package imports
+      String? packageName;
+      try {
+        final pubspecFile = File(path.join(projectDir, 'pubspec.yaml'));
+        if (pubspecFile.existsSync()) {
+          final pubspecContent = pubspecFile.readAsStringSync();
+          final nameRegex =
+              RegExp(r'''^name:\s+['"]?([^'"\s\r\n]+)['"]?''', multiLine: true);
+          final match = nameRegex.firstMatch(pubspecContent);
+          if (match != null && match.groupCount >= 1) {
+            packageName = match.group(1)!.trim();
+          }
+        }
+      } catch (_) {}
+
+      final appImport = packageName != null
+          ? "import 'package:$packageName/app.dart';"
+          : "import '../lib/app.dart';";
+
       // Add import for app.dart if not already present
-      if (!content.contains("import '../lib/app.dart'")) {
-        // Find where to insert the import
-        final importIndex = content.lastIndexOf("import ");
-        final endOfImportLine = content.indexOf(';', importIndex) + 1;
-
-        final newImport = "\nimport '../lib/app.dart';";
-        content = content.substring(0, endOfImportLine) +
-            newImport +
-            content.substring(endOfImportLine);
-
-        // Replace any references to MyApp with the correct import
-        content = content.replaceAll("import '../lib/main.dart';",
-            "import '../lib/main.dart';\nimport '../lib/app.dart';");
+      if (!content.contains("app.dart")) {
+        if (packageName != null &&
+            content.contains("import 'package:$packageName/main.dart';")) {
+          content = content.replaceAll(
+            "import 'package:$packageName/main.dart';",
+            "import 'package:$packageName/main.dart';\n$appImport",
+          );
+        } else if (content.contains("import '../lib/main.dart';")) {
+          content = content.replaceAll(
+            "import '../lib/main.dart';",
+            "import '../lib/main.dart';\n$appImport",
+          );
+        } else {
+          final importIndex = content.lastIndexOf("import ");
+          if (importIndex != -1) {
+            final endOfImportLine = content.indexOf(';', importIndex) + 1;
+            content =
+                '${content.substring(0, endOfImportLine)}\n$appImport${content.substring(endOfImportLine)}';
+          }
+        }
 
         widgetTestFile.writeAsStringSync(content);
         print('Updated widget_test.dart with app.dart import');

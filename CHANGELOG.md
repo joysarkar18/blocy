@@ -34,6 +34,13 @@
 
 - Update of code generation.
 
+## 1.0.13
+
+- Fix: Resolve relative paths with `path.canonicalize(path.absolute(basePath))` in `getPackageName` so target package names are correctly discovered instead of falling back to `'app'`.
+- Fix: Mark Freezed models extending domain entities as `abstract class <Feature>Model` for Freezed 3+ compatibility.
+- Fix: Upgrade injected code generation dependencies to `freezed_annotation: ^3.0.0`, `freezed: ^3.0.0`, `build_runner: ^2.4.15`, and `json_serializable: ^6.9.4` to prevent analyzer AST crashes (`Missing implementation of visitDotShorthandPropertyAccess`) on modern Dart/Flutter SDKs.
+- Fix: Clean up test imports in `widget_test.dart` to use `package:<packageName>/app.dart` instead of relative imports.
+
 ## 1.0.12
 
 - Fix: Broaden `intl` dependency constraint to `>=0.19.0 <1.0.0` to prevent version solving conflicts with `flutter_localizations` on Flutter 3.27+ / Dart 3.13+.

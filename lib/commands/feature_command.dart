@@ -794,7 +794,7 @@ part '${snakeCaseName}_model.freezed.dart';
 part '${snakeCaseName}_model.g.dart';
 
 @freezed
-class ${classNamePrefix}Model extends $classNamePrefix with _\$${classNamePrefix}Model {
+abstract class ${classNamePrefix}Model extends $classNamePrefix with _\$${classNamePrefix}Model {
   const ${classNamePrefix}Model._();
 
   const factory ${classNamePrefix}Model({
@@ -1083,16 +1083,20 @@ import 'package:$packageName/features/$featureName/presentation/bloc/${snakeCase
   String getPackageName(String basePath) {
     // Try to determine the package name from pubspec.yaml by walking up directory tree
     try {
-      var currentDir = Directory(basePath);
-      while (currentDir.path != currentDir.parent.path) {
+      var currentDir = Directory(path.canonicalize(path.absolute(basePath)));
+      while (true) {
         final pubspecFile = File(path.join(currentDir.path, 'pubspec.yaml'));
         if (pubspecFile.existsSync()) {
           final content = pubspecFile.readAsStringSync();
-          final nameRegex = RegExp(r'^name:\s+([^\s]+)', multiLine: true);
+          final nameRegex =
+              RegExp(r'''^name:\s+['"]?([^'"\s\r\n]+)['"]?''', multiLine: true);
           final match = nameRegex.firstMatch(content);
           if (match != null && match.groupCount >= 1) {
-            return match.group(1)!;
+            return match.group(1)!.trim();
           }
+        }
+        if (currentDir.path == currentDir.parent.path) {
+          break;
         }
         currentDir = currentDir.parent;
       }
