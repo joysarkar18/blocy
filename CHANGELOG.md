@@ -34,6 +34,11 @@
 
 - Update of code generation.
 
+## 1.0.12
+
+- Fix: Broaden `intl` dependency constraint to `>=0.19.0 <1.0.0` to prevent version solving conflicts with `flutter_localizations` on Flutter 3.27+ / Dart 3.13+.
+- Fix: Preserve existing `intl` version if already declared in target project `pubspec.yaml`.
+
 ## 1.0.11
 
 - Added Freezed with SOLID Liskov Substitution Principle (LSP) compliance:

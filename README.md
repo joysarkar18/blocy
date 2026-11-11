@@ -416,7 +416,7 @@ BlocY automatically manages the following dependencies:
 - `get_it`: ^7.6.0 — Dependency injection service locator
 - `equatable`: ^2.0.5 — Value equality comparison
 - `dio`: ^5.4.0 — Powerful HTTP networking client
-- `intl`: ^0.19.0 — Internationalization & formatting
+- `intl`: `>=0.19.0 <1.0.0` — Internationalization & formatting
 - `freezed_annotation`: ^2.4.4 — Annotations for immutable Freezed models
 - `json_annotation`: ^4.9.0 — Annotations for JSON serialization
 - `flutter_localizations` (from Flutter SDK)

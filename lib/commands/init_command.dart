@@ -103,12 +103,22 @@ class InitCommand extends Command {
       'get_it': '^7.6.0',
       'equatable': '^2.0.5',
       'dio': '^5.4.0',
-      'intl': '^0.19.0',
+      'intl': '>=0.19.0 <1.0.0',
       'freezed_annotation': '^2.4.4',
       'json_annotation': '^4.9.0',
     };
 
     for (final dep in dependencies.entries) {
+      // If intl is already present in dependencies, keep the user's existing constraint
+      if (dep.key == 'intl') {
+        try {
+          final existingIntl = yamlEditor.parseAt(['dependencies', 'intl']);
+          if (existingIntl.value != null) {
+            continue;
+          }
+        } catch (_) {}
+      }
+
       try {
         yamlEditor.update(['dependencies', dep.key], dep.value);
       } catch (_) {
