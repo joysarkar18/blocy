@@ -3,7 +3,7 @@ name: blocy
 description: CLI tool to create Flutter apps with BLoC and clean architecture.
 homepage: https://github.com/joysarkar18/blocy
 repository: https://github.com/joysarkar18/blocy
-version: 1.0.15
+version: 1.0.16
 environment:
   sdk: ">=3.0.0 <4.0.0"
 

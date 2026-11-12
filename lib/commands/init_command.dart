@@ -1219,7 +1219,6 @@ void main() async {
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'core/dependency_injection/injection_container.dart';
 import 'core/themes/app_theme.dart';
 import 'routes/app_pages.dart';
 
@@ -1228,28 +1227,36 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        // Provide global or app-level Blocs here using GetIt:
-        // BlocProvider<AuthBloc>(create: (context) => sl<AuthBloc>()),
+    final globalProviders = <BlocProvider>[
+      // Provide global or app-level Blocs here using GetIt:
+      // BlocProvider<AuthBloc>(create: (context) => sl<AuthBloc>()),
+    ];
+
+    final app = MaterialApp.router(
+      title: 'Flutter App',
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.system,
+      routerConfig: router,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
       ],
-      child: MaterialApp.router(
-        title: 'Flutter App',
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: ThemeMode.system,
-        routerConfig: router,
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: const [
-          Locale('en'),
-          Locale('es'),
-        ],
-      ),
+      supportedLocales: const [
+        Locale('en'),
+        Locale('es'),
+      ],
     );
+
+    if (globalProviders.isNotEmpty) {
+      return MultiBlocProvider(
+        providers: globalProviders,
+        child: app,
+      );
+    }
+
+    return app;
   }
 }
 ''');
@@ -1262,8 +1269,6 @@ class MyApp extends StatelessWidget {
     // Update widget_test.dart if it exists
     final widgetTestFile = File(path.join(testDir, 'widget_test.dart'));
     if (widgetTestFile.existsSync()) {
-      var content = widgetTestFile.readAsStringSync();
-
       // Determine package name for clean package imports
       String? packageName;
       try {
@@ -1280,34 +1285,22 @@ class MyApp extends StatelessWidget {
       } catch (_) {}
 
       final appImport = packageName != null
-          ? "import 'package:$packageName/app.dart';"
-          : "import '../lib/app.dart';";
+          ? "import 'package:\$packageName/app.dart';\\nimport 'package:\$packageName/core/dependency_injection/injection_container.dart' as di;"
+          : "import '../lib/app.dart';\\nimport '../lib/core/dependency_injection/injection_container.dart' as di;";
 
-      // Add import for app.dart if not already present
-      if (!content.contains("app.dart")) {
-        if (packageName != null &&
-            content.contains("import 'package:$packageName/main.dart';")) {
-          content = content.replaceAll(
-            "import 'package:$packageName/main.dart';",
-            "import 'package:$packageName/main.dart';\n$appImport",
-          );
-        } else if (content.contains("import '../lib/main.dart';")) {
-          content = content.replaceAll(
-            "import '../lib/main.dart';",
-            "import '../lib/main.dart';\n$appImport",
-          );
-        } else {
-          final importIndex = content.lastIndexOf("import ");
-          if (importIndex != -1) {
-            final endOfImportLine = content.indexOf(';', importIndex) + 1;
-            content =
-                '${content.substring(0, endOfImportLine)}\n$appImport${content.substring(endOfImportLine)}';
-          }
-        }
+      widgetTestFile.writeAsStringSync('''
+import 'package:flutter_test/flutter_test.dart';
+\$appImport
 
-        widgetTestFile.writeAsStringSync(content);
-        print('Updated widget_test.dart with app.dart import');
-      }
+void main() {
+  testWidgets('App smoke test', (WidgetTester tester) async {
+    await di.init();
+    await tester.pumpWidget(const MyApp());
+    expect(find.byType(MyApp), findsOneWidget);
+  });
+}
+''');
+      print('Updated widget_test.dart with app smoke test');
     } else {
       print('No widget_test.dart found, skipping test file updates');
     }
