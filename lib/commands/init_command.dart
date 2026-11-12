@@ -1285,12 +1285,12 @@ class MyApp extends StatelessWidget {
       } catch (_) {}
 
       final appImport = packageName != null
-          ? "import 'package:\$packageName/app.dart';\\nimport 'package:\$packageName/core/dependency_injection/injection_container.dart' as di;"
-          : "import '../lib/app.dart';\\nimport '../lib/core/dependency_injection/injection_container.dart' as di;";
+          ? "import 'package:$packageName/app.dart';\nimport 'package:$packageName/core/dependency_injection/injection_container.dart' as di;"
+          : "import '../lib/app.dart';\nimport '../lib/core/dependency_injection/injection_container.dart' as di;";
 
       widgetTestFile.writeAsStringSync('''
 import 'package:flutter_test/flutter_test.dart';
-\$appImport
+$appImport
 
 void main() {
   testWidgets('App smoke test', (WidgetTester tester) async {

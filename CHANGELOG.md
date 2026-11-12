@@ -34,10 +34,12 @@
 
 - Update of code generation.
 
-## 1.0.16
+## 1.0.17
 
 - Fix: Prevent `nested.dart` assertion failure (`Failed assertion: children.isNotEmpty`) when launching fresh apps by only wrapping `MaterialApp.router` with `MultiBlocProvider` when global providers are defined.
 - Fix: Generate out-of-the-box working `test/widget_test.dart` with DI initialization and app smoke test.
+
+## 1.0.16
 
 ## 1.0.15
 
