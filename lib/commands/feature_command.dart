@@ -372,6 +372,10 @@ import 'package:dio/dio.dart';
 import 'api_exceptions.dart';
 import 'logging_interceptor.dart';
 
+/// Configurable API Client built on top of Dio with error handling and logging.
+///
+/// If an endpoint path starts with 'http://' or 'https://', it is treated as a
+/// standalone full URL and the configured [baseUrl] is automatically ignored.
 class ApiClient {
   final Dio _dio;
 
@@ -389,10 +393,20 @@ class ApiClient {
                 },
               ),
             ) {
-    _dio.interceptors.add(LoggingInterceptor());
+    if (baseUrl != null && baseUrl.isNotEmpty) {
+      _dio.options.baseUrl = baseUrl;
+    }
+    _dio.options.connectTimeout ??= const Duration(seconds: 30);
+    _dio.options.receiveTimeout ??= const Duration(seconds: 30);
+    _dio.options.sendTimeout ??= const Duration(seconds: 30);
+    if (!_dio.interceptors.any((i) => i is LoggingInterceptor)) {
+      _dio.interceptors.add(LoggingInterceptor());
+    }
   }
 
   Dio get dio => _dio;
+
+  String _resolvePath(String path) => path.trim();
 
   Future<Response<T>> get<T>(
     String path, {
@@ -403,7 +417,7 @@ class ApiClient {
   }) async {
     try {
       return await _dio.get<T>(
-        path,
+        _resolvePath(path),
         queryParameters: queryParameters,
         options: options,
         cancelToken: cancelToken,
@@ -425,7 +439,7 @@ class ApiClient {
   }) async {
     try {
       return await _dio.post<T>(
-        path,
+        _resolvePath(path),
         data: data,
         queryParameters: queryParameters,
         options: options,
@@ -449,7 +463,7 @@ class ApiClient {
   }) async {
     try {
       return await _dio.put<T>(
-        path,
+        _resolvePath(path),
         data: data,
         queryParameters: queryParameters,
         options: options,
@@ -473,7 +487,7 @@ class ApiClient {
   }) async {
     try {
       return await _dio.patch<T>(
-        path,
+        _resolvePath(path),
         data: data,
         queryParameters: queryParameters,
         options: options,
@@ -495,7 +509,7 @@ class ApiClient {
   }) async {
     try {
       return await _dio.delete<T>(
-        path,
+        _resolvePath(path),
         data: data,
         queryParameters: queryParameters,
         options: options,

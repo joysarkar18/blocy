@@ -268,11 +268,16 @@ dependencies:
     }
     print('  ✓ l10n.yaml and ARB translation files created in lib/l10n/');
 
-    // Assert AppConstants and AppBlocObserver
+    // Assert AppConstants, ApiEndpoints and AppBlocObserver
     final constantsFile =
         File(path.join(projectDir, 'lib/core/constants/app_constants.dart'));
     if (!constantsFile.existsSync()) {
       throw AssertionError('app_constants.dart was not created!');
+    }
+    final apiEndpointsFile =
+        File(path.join(projectDir, 'lib/core/constants/api_endpoints.dart'));
+    if (!apiEndpointsFile.existsSync()) {
+      throw AssertionError('api_endpoints.dart was not created!');
     }
     final blocObserverFile =
         File(path.join(projectDir, 'lib/core/utils/app_bloc_observer.dart'));

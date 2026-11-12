@@ -278,13 +278,27 @@ class Assets {
     diFile.writeAsStringSync('''
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
+import '../constants/api_endpoints.dart';
 import '../network/api_client.dart';
 
 final sl = GetIt.instance;
 
 Future<void> init() async {
   // Register services
-  sl.registerLazySingleton<Dio>(() => Dio());
+  sl.registerLazySingleton<Dio>(
+    () => Dio(
+      BaseOptions(
+        baseUrl: ApiEndpoints.baseUrl,
+        connectTimeout: const Duration(seconds: 30),
+        receiveTimeout: const Duration(seconds: 30),
+        sendTimeout: const Duration(seconds: 30),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+      ),
+    ),
+  );
   sl.registerLazySingleton<ApiClient>(() => ApiClient(dio: sl()));
   
   // Register blocs
@@ -615,6 +629,9 @@ import 'api_exceptions.dart';
 import 'logging_interceptor.dart';
 
 /// Configurable API Client built on top of Dio with error handling and logging.
+///
+/// If an endpoint path starts with 'http://' or 'https://', it is treated as a
+/// standalone full URL and the configured [baseUrl] is automatically ignored.
 class ApiClient {
   final Dio _dio;
 
@@ -632,10 +649,20 @@ class ApiClient {
                 },
               ),
             ) {
-    _dio.interceptors.add(LoggingInterceptor());
+    if (baseUrl != null && baseUrl.isNotEmpty) {
+      _dio.options.baseUrl = baseUrl;
+    }
+    _dio.options.connectTimeout ??= const Duration(seconds: 30);
+    _dio.options.receiveTimeout ??= const Duration(seconds: 30);
+    _dio.options.sendTimeout ??= const Duration(seconds: 30);
+    if (!_dio.interceptors.any((i) => i is LoggingInterceptor)) {
+      _dio.interceptors.add(LoggingInterceptor());
+    }
   }
 
   Dio get dio => _dio;
+
+  String _resolvePath(String path) => path.trim();
 
   Future<Response<T>> get<T>(
     String path, {
@@ -646,7 +673,7 @@ class ApiClient {
   }) async {
     try {
       return await _dio.get<T>(
-        path,
+        _resolvePath(path),
         queryParameters: queryParameters,
         options: options,
         cancelToken: cancelToken,
@@ -668,7 +695,7 @@ class ApiClient {
   }) async {
     try {
       return await _dio.post<T>(
-        path,
+        _resolvePath(path),
         data: data,
         queryParameters: queryParameters,
         options: options,
@@ -692,7 +719,7 @@ class ApiClient {
   }) async {
     try {
       return await _dio.put<T>(
-        path,
+        _resolvePath(path),
         data: data,
         queryParameters: queryParameters,
         options: options,
@@ -716,7 +743,7 @@ class ApiClient {
   }) async {
     try {
       return await _dio.patch<T>(
-        path,
+        _resolvePath(path),
         data: data,
         queryParameters: queryParameters,
         options: options,
@@ -738,7 +765,7 @@ class ApiClient {
   }) async {
     try {
       return await _dio.delete<T>(
-        path,
+        _resolvePath(path),
         data: data,
         queryParameters: queryParameters,
         options: options,
@@ -821,6 +848,18 @@ class AppConstants {
   static const String appName = 'Flutter App';
   static const Duration connectTimeout = Duration(seconds: 30);
   static const Duration receiveTimeout = Duration(seconds: 30);
+  static const Duration sendTimeout = Duration(seconds: 30);
+}
+''');
+
+    // Create API endpoints constants
+    final apiEndpointsFile =
+        File(path.join(libDir, 'core', 'constants', 'api_endpoints.dart'));
+    apiEndpointsFile.writeAsStringSync('''
+class ApiEndpoints {
+  ApiEndpoints._();
+
+  static const String baseUrl = 'https://api.example.com';
 }
 ''');
 

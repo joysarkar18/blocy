@@ -34,6 +34,14 @@
 
 - Update of code generation.
 
+## 1.0.15
+
+- Feat: Automatically generate `lib/core/constants/api_endpoints.dart` with default `baseUrl` during initialization.
+- Feat: Register `Dio` in `injection_container.dart` with default `BaseOptions` (configured with `ApiEndpoints.baseUrl`, timeouts, and standard headers).
+- Fix: Ensure `ApiClient` applies `baseUrl` if supplied to constructor and safely falls back to standard timeouts and headers.
+- Feat: In `ApiClient`, ensure endpoints starting with `http://` or `https://` are treated as standalone full URLs, allowing multi-host requests while ignoring `baseUrl`.
+- Fix: Avoid duplicate `LoggingInterceptor` registration in `ApiClient`.
+
 ## 1.0.14
 
 - Fix: Use `CardThemeData` instead of `CardTheme` in `AppTheme` to comply with Flutter 3.27+ `ThemeData.cardTheme` parameter type.
