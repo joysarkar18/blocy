@@ -34,6 +34,10 @@
 
 - Update of code generation.
 
+## 1.0.18
+
+- Fix: Correctly interpolate package imports into generated `test/widget_test.dart`.
+
 ## 1.0.17
 
 - Fix: Prevent `nested.dart` assertion failure (`Failed assertion: children.isNotEmpty`) when launching fresh apps by only wrapping `MaterialApp.router` with `MultiBlocProvider` when global providers are defined.
